@@ -281,7 +281,34 @@
     .client-end small { color:#81858f; }
     @media(max-width:599px){ .client-grid { grid-template-columns:1fr; } }
     @media(prefers-reduced-motion:no-preference){ .client-panel:not([hidden]) { animation:client-reveal .35s ease both; } @keyframes client-reveal { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } } }
-  </style>
+      .client-panel { --green:#173a2b; }
+    .client-intro { max-width:none; background:#f8f7f3; border-radius:var(--radius); padding:clamp(28px,6vw,76px); position:relative; overflow:hidden; }
+    .client-intro h2 { max-width:760px; }
+    .client-intro p { max-width:640px; }
+    .client-action { border:0; border-radius:100px; padding:17px 25px; background:#173a2b; color:#fff; font:600 15px Manrope,Arial,sans-serif; margin-top:25px; cursor:pointer; transition:transform .2s,background .2s; }
+    .client-action:hover { transform:translateY(-3px); background:#285640; }
+    .client-feature { background:linear-gradient(125deg,#173a2b,#10261e); position:relative; overflow:hidden; }
+    .client-feature:after { content:'%'; position:absolute; right:3%; top:-30%; font-size:clamp(160px,35vw,420px); font-weight:800; color:#ffffff0b; pointer-events:none; }
+    .client-section-title { padding:24px 0 0; }
+    .client-section-title span { font-size:11px; letter-spacing:.18em; color:#927345; font-weight:700; }
+    .client-section-title h2 { font-size:clamp(28px,5vw,54px); letter-spacing:-.05em; margin:10px 0; }
+    .client-grid { grid-template-columns:repeat(6,minmax(0,1fr)); }
+    .client-benefit { grid-column:span 2; min-height:230px; display:flex; flex-direction:column; align-items:flex-start; transition:transform .25s,box-shadow .25s; }
+    .client-benefit:nth-child(1),.client-benefit:nth-child(2) { grid-column:span 3; }
+    .client-benefit:nth-child(2) { background:#eee5d5; }
+    .client-benefit:nth-child(6) { grid-column:span 3; background:#151b2b; color:white; }
+    .client-benefit:nth-child(6) p { color:#e0e1e4; }
+    .client-benefit:nth-child(7) { grid-column:span 3; background:#e9efe9; }
+    .benefit-icon { display:grid; place-items:center; width:52px; height:52px; border-radius:17px; background:#fff; color:#927345; margin-bottom:25px; }
+    .benefit-icon svg { width:27px; height:27px; }
+    .client-benefit:hover { transform:translateY(-4px); box-shadow:0 12px 32px #151b2b0d; }
+    .client-end { background:#173a2b; color:#fff; padding:clamp(30px,6vw,70px); }
+    .client-end p,.client-end small { color:#e0e6df; }
+    .client-register { background:#fff; color:#173a2b; }
+    @media(max-width:700px){.client-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.client-benefit,.client-benefit:nth-child(n){grid-column:span 1;min-height:0;padding:20px}.client-benefit:nth-child(3),.client-benefit:nth-child(7){grid-column:span 2}.client-panel h3{font-size:clamp(17px,4vw,25px)}}
+    @media(max-width:370px){.client-benefit:nth-child(n){grid-column:span 2}}
+    @media(prefers-reduced-motion:no-preference){.client-panel .reveal-ready { opacity:0; transform:translateY(22px); transition:opacity .55s,transform .55s; }.client-panel .reveal-ready.is-visible {opacity:1;transform:none}}
+</style>
 </head>
 <body>
   <main>
@@ -315,10 +342,10 @@
     </nav>
     <section id="client-benefits" class="client-panel" hidden aria-labelledby="client-title">
       <button type="button" class="client-back" id="client-back" aria-label="Вернуться назад"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14"/></svg> Назад</button>
-      <header class="client-intro"><span class="client-kicker">SIBERIAN WELLNESS</span><h2 id="client-title" tabindex="-1">Выгодно быть <em>моим клиентом</em></h2><p>Покупай то, что нужно тебе и твоей семье, получай кешбэк, подарки и пользуйся всеми преимуществами клиентской программы. А я помогу тебе сделать покупки ещё удобнее.</p></header>
+      <header class="client-intro"><span class="client-kicker">SIBERIAN WELLNESS</span><h2 id="client-title" tabindex="-1">Выгодно быть <em>моим клиентом</em></h2><p>Покупай то, что нужно тебе и твоей семье, получай кешбэк, подарки и пользуйся всеми преимуществами клиентской программы. А я помогу тебе сделать покупки ещё удобнее.</p><button class="client-action" type="button" data-jump="client-end">Стать моим клиентом ↗</button></header>
       <div class="client-feature"><span>Клиентский кешбэк</span><strong>до 25%</strong><p>Больше выгоды от привычных покупок</p></div>
-      <div class="client-grid"><article class="client-benefit"><h3>Клиентский кешбэк до 25%</h3><p>Получай кешбэк за покупки в рамках клиентской программы и используй накопленные средства по её условиям.</p></article><article class="client-benefit"><h3>Клуб постоянства</h3><p>Совершай покупки от 50 баллов ежемесячно три месяца подряд и получай возможность выбрать подарок от компании. Продолжай участие и получай подарки каждые три месяца.</p></article><article class="client-benefit"><h3>Качественная продукция</h3><p>Витамины, минералы, спортивное питание, косметика, уход за собой и товары для дома — широкий ассортимент для ежедневных потребностей.</p></article><article class="client-benefit"><h3>Доступные цены</h3><p>Выбирай продукты под свой бюджет и переноси часть привычных покупок в Siberian Wellness.</p></article><article class="client-benefit"><h3>Акции и специальные предложения</h3><p>Я буду делиться информацией о скидках, выгодных наборах, новинках и актуальных предложениях.</p></article><article class="client-benefit"><h3>Эфиры с экспертами</h3><p>Доступ к информации об образовательных эфирах с врачами, нутрициологами и экспертами по здоровью и продукции.</p></article><article class="client-benefit"><h3>Моё личное сопровождение</h3><p>Помогу разобраться в ассортименте, подобрать продукцию под твои запросы, оформить заказ и пользоваться преимуществами клиентских программ.</p></article></div>
-      <div class="client-end"><h3>Стань моим клиентом</h3><p>Открой для себя Siberian Wellness и получай больше от своих ежедневных покупок.</p><button type="button" disabled class="client-register">Зарегистрироваться</button><small>Ссылка на регистрацию появится здесь.</small></div>
+      <div class="client-section-title"><span>ТВОИ ПРИВИЛЕГИИ</span><h2>Больше, чем просто покупки.</h2></div><div class="client-grid"><article class="client-benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3z M3 10h18 M15 15h3"/></svg></span><h3>Клиентский кешбэк до 25%</h3><p>Получай кешбэк за покупки в рамках клиентской программы и используй накопленные средства по её условиям.</p></article><article class="client-benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v12H3z M2 5h20v4H2z M12 5v16 M12 5C5-2 3 6 12 5 M12 5C19-2 21 6 12 5"/></svg></span><h3>Клуб постоянства</h3><p>Совершай покупки от 50 баллов ежемесячно три месяца подряд и получай возможность выбрать подарок от компании. Продолжай участие и получай подарки каждые три месяца.</p></article><article class="client-benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V10 M12 15C2 15 2 4 2 4s10 0 10 11 M12 12C22 12 22 2 22 2S12 2 12 12"/></svg></span><h3>Качественная продукция</h3><p>Витамины, минералы, спортивное питание, косметика, уход за собой и товары для дома — широкий ассортимент для ежедневных потребностей.</p></article><article class="client-benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z M7 7h.01"/></svg></span><h3>Доступные цены</h3><p>Выбирай продукты под свой бюджет и переноси часть привычных покупок в Siberian Wellness.</p></article><article class="client-benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.5 7.5H22l-6 4.5 2.5 8-6.5-5-6.5 5 2.5-8-6-4.5h7.5z"/></svg></span><h3>Акции и специальные предложения</h3><p>Я буду делиться информацией о скидках, выгодных наборах, новинках и актуальных предложениях.</p></article><article class="client-benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3z M10 9l5 3-5 3z"/></svg></span><h3>Эфиры с экспертами</h3><p>Доступ к информации об образовательных эфирах с врачами, нутрициологами и экспертами по здоровью и продукции.</p></article><article class="client-benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 5z M8 8h8 M8 12h5"/></svg></span><h3>Моё личное сопровождение</h3><p>Помогу разобраться в ассортименте, подобрать продукцию под твои запросы, оформить заказ и пользоваться преимуществами клиентских программ.</p></article></div>
+      <div class="client-end" id="client-end"><h3>Стань моим клиентом</h3><p>Открой для себя Siberian Wellness и получай больше от своих ежедневных покупок.</p><button type="button" disabled class="client-register">Зарегистрироваться</button><small>Ссылка на регистрацию появится здесь.</small></div>
     </section>
   </main>
 <script>
@@ -644,5 +671,5 @@
  window.addEventListener('popstate',sync);window.addEventListener('hashchange',sync);sync();
 })();
 </script>
-</body>
+<script>(()=>{const panel=document.getElementById('client-benefits');panel.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.jump).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})));if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');observer.unobserve(e.target)}}),{threshold:.08});panel.querySelectorAll('.client-benefit,.client-feature,.client-end').forEach(el=>{el.classList.add('reveal-ready');observer.observe(el)})}})();</script></body>
 </html>
