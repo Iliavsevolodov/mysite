@@ -297,10 +297,10 @@
     });
     const inset=p.map(([x,y],i)=>{
       const [a,b]=normals[(i+n-1)%n], [c,d]=normals[i];
-      const k=.28/(1+a*c+b*d);
+      const k=.23/(1+a*c+b*d);
       return [x-k*(a+c),y-k*(b+d)];
     });
-    const rings=[[-2.18,inset],[-1.9,p],[1.9,p],[2.18,inset]]
+    const rings=[[-1.7,inset],[-1.47,p],[1.47,p],[1.7,inset]]
       .map(([z,points])=>points.map(([x,y])=>[x,y,z]));
     for(let i=0;i<n;i++) {
       const j=(i+1)%n;
@@ -325,13 +325,20 @@
     depth.fill(-Infinity);
     pixels.fill(0);
     const c=Math.cos(phase),s=Math.sin(phase);
-    const tilt=.26+.095*Math.sin(phase*2);
+    // Spin in the model's plane, then turn and tilt the axis diagonally.
+    const spin=phase-.4;
+    const cs=Math.cos(spin),sn=Math.sin(spin);
+    const tilt=.55*Math.sin(phase*1.5);
     const a=Math.cos(tilt),b=Math.sin(tilt);
+    const lean=.57*Math.sin(phase-.4);
+    const cl=Math.cos(lean),sl=Math.sin(lean);
     const strip=17*Math.sin(phase*3-.84);
     for(let i=0;i<mesh.length;i+=3){
       const x=mesh[i],y=mesh[i+1],z=mesh[i+2];
-      const u=c*x+s*z,v=c*z-s*x;
-      const Y=a*y-b*v,Z=b*y+a*v;
+      const X=cs*x-sn*y,T=sn*x+cs*y;
+      const U=c*X+s*z,v=c*z-s*X;
+      const V=a*T-b*v,Z=b*T+a*v;
+      const u=cl*U-sl*V,Y=sl*U+cl*V;
       if(i%6===0){
         const scale=size/32/(1-Z/98);
         projected[i]=size/2+u*scale;
@@ -377,7 +384,7 @@
   }
   function tick(now) {
     if(now-last>=30) {
-      if(last) phase=(phase+Math.min(now-last,100)*Math.PI*2/12000)%(2*Math.PI);
+      if(last) phase=(phase+Math.min(now-last,100)*Math.PI*2/12000)%(4*Math.PI);
       last=now;
       paint();
     }
