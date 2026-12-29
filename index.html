@@ -253,7 +253,7 @@
       overflow: hidden;
       transition: opacity .65s ease .4s;
     }
-    .winter { position: absolute; height: 145px; z-index: 5 }
+    .winter { position: fixed; height: 145px; z-index: 5 }
     .loading :is(.winter,.snowfall) { opacity: 0 }
     .winter svg { display: block; overflow: visible }
     .snowfall i {
@@ -271,9 +271,8 @@
     }
     @media (prefers-reduced-motion:no-preference) {
       .bulb { animation: twinkle 2.8s ease-in-out infinite alternate }
-      .bauble { animation: sway 4.8s ease-in-out infinite alternate }
+      .bauble { transform-origin: 0 0 }
       @keyframes twinkle { from {opacity:.48} to {opacity:1} }
-      @keyframes sway { from {transform: rotate(-4deg)} to {transform: rotate(4deg)} }
     }
   </style>
 </head>
@@ -454,6 +453,21 @@
     for(let i=0;i<loops;i++){
       const left=i*span;
       art+='<path d="M'+left+' -4 q'+span/2+' '+2*(low+4)+' '+span+' 0" fill="none" stroke="#766341" stroke-width="1.25"/>';
+      // Uneven snow caps follow the same parabola as the wire.
+      const piles=small?[[.12,.39],[.43,.78],[.81,.92]]:[[.08,.24],[.28,.64],[.68,.89]];
+      for(const [start,end] of piles){
+        const points=[],base=[];
+        for(let k=0;k<=32;k++){
+          const u=k/32,t=start+(end-start)*u;
+          const x=left+span*t, wire=y(t);
+          const height=Math.pow(Math.sin(Math.PI*u),.48)*scale*
+            (7+1.6*Math.sin(x*.17+i)+1.2*Math.cos(x*.37)+.6*Math.sin(x*.71));
+          points.push(x.toFixed(2)+','+(wire-height-.6).toFixed(2));
+          base.unshift(x.toFixed(2)+','+(wire-.55).toFixed(2));
+        }
+        art+='<polygon points="'+points.concat(base).join(' ')+'" fill="#fff" stroke="#c5d6e5" stroke-width=".75" stroke-linejoin="round"/>';
+        art+='<polyline points="'+base.join(' ')+'" fill="none" stroke="#e0ebf4" stroke-width="2"/>';
+      }
       const n=Math.max(6,Math.round(span/(small?23:34)));
       for(let j=1;j<n;j++){
         const t=j/n,x=left+span*t;
@@ -464,11 +478,28 @@
       [[.084,39,16,'#173a2b'],[.159,16,11,'#bd9d6b'],[.394,34,14,'#bd9d6b'],[.916,29,15,'#151b2b']];
     for(const [f,l,r,color] of ornaments){
       const x=w*f;
-      art+='<g transform="translate('+x+' '+y(f*loops%1)+') scale('+scale+')"><g class="bauble" style="animation-delay:-'+(x%8)+'s"><path d="M0 0V'+l+'" stroke="#b89961"/><g transform="translate(0 '+(l+r+4)+') scale('+r/16+')"><rect x="-4" y="-20" width="8" height="6" rx="1.4" fill="#c3a476"/><circle r="16" fill="'+color+'"/><path d="M-15 -4 Q0 5 15 -4 M-15 2 Q0 11 15 2" stroke="#f6db9d" fill="none" stroke-width="1.1"/><path d="M-10 -7Q-8 -11 -4 -12" fill="none" stroke="#fff" opacity=".75" stroke-linecap="round" stroke-width="2"/></g></g></g>';
+      art+='<g transform="translate('+x+' '+y(f*loops%1)+') scale('+scale+')"><g class="bauble"><path d="M0 0V'+l+'" stroke="#b89961"/><g transform="translate(0 '+(l+r+4)+') scale('+r/16+')"><rect x="-4" y="-20" width="8" height="6" rx="1.4" fill="#c3a476"/><circle r="16" fill="'+color+'"/><path d="M-15 -4 Q0 5 15 -4 M-15 2 Q0 11 15 2" stroke="#f6db9d" fill="none" stroke-width="1.1"/><path d="M-10 -7Q-8 -11 -4 -12" fill="none" stroke="#fff" opacity=".75" stroke-linecap="round" stroke-width="2"/></g></g></g>';
     }
     garland.innerHTML='<svg width="100%" height="145"><defs><filter id="glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="3"/></filter></defs>'+art+'</svg>';
     snow.replaceChildren();
     if(reduce.matches || !Element.prototype.animate) return;
+    // Shared wind pulses travel along the cord. Each pendulum responds to its length.
+    garland.querySelectorAll('.bauble').forEach((node,i)=>{
+      const [fraction,length,radius]=ornaments[i];
+      const omega=5.8*Math.sqrt(50/(length+radius));
+      const frames=[];
+      let angle=0,velocity=0;
+      const dt=1/60;
+      for(let k=-720;k<=720;k++){
+        const t=((k+720)%720)/60;
+        const gust=(center,width)=>Math.exp(-(((t-center)/width)**2));
+        const wind=-16*gust(1.35,.48)+7*gust(2.4,.42)+12*gust(6.6,.65)-5*gust(8,.46);
+        velocity+=((wind-angle)*omega*omega-2.25*velocity)*dt;
+        angle+=velocity*dt;
+        if(k>=0 && k%3===0) frames.push({transform:'rotate('+angle.toFixed(3)+'deg)'});
+      }
+      node.animate(frames,{duration:12000,delay:-1150+fraction*820,iterations:Infinity});
+    });
     const count=Math.min(130,Math.round(w/11)+12);
     for(let i=0;i<count;i++){
       const flake=document.createElement('i'), crystal=i%10===0;
