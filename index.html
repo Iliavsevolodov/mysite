@@ -26,7 +26,7 @@
       --gap: clamp(12px, 3.5vw, 22px);
       --radius: clamp(30px, 8vw, 44px);
     }
-    body { overflow-x: clip; margin: 0; background: #fff; padding: var(--gap) }
+    body { overflow-x: clip; margin: 0; background: #fff; padding: var(--gap); padding-top: var(--garland-clearance, var(--gap)) }
     main {
       max-width: 1160px;
       margin: 0 auto;
@@ -537,6 +537,9 @@
       [[.084,39,20,0],[.159,16,15,1],[.394,34,18,2],[.916,29,19,3]];
     pendulums=layout.map(([f,l,r,id])=>({x:w*f,y:y(f*loops%1),l:(l+r+4)*scale,r:r*scale,id,f,
       omega:5.8*sqrt(50/(l+r)),angle:0,speed:0}));
+    // Reserve the entire swing envelope, including perspective and shadow.
+    const bottom=max(...pendulums.map(p=>p.y+(p.l+p.r)*520/(520-p.l*.43)));
+    document.documentElement.style.setProperty('--garland-clearance','calc('+Math.ceil(bottom+8)+'px + var(--gap))');
     flakes=Array.from({length:min(130,Math.round(w/11)+12)},(_,i)=>({
       x:Math.random(),y:Math.random(),phase:Math.random()*tau,depth:Math.random(),
       crystal:i%6===0,speed:.043+Math.random()*.033
