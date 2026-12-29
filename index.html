@@ -49,7 +49,7 @@
     h1 {
       margin: 0;
       padding: 0 5vw 9vw;
-      text-align: center;
+      text-align: left;
       color: #fff;
       font: 700 10vw/.96 Manrope, Arial, sans-serif;
       text-transform: uppercase;
@@ -106,11 +106,37 @@
     }
     @media (min-aspect-ratio: 6/5) and (min-width: 700px) {
       .portrait { aspect-ratio: 1.68 }
-      h1 { text-align: left; font-size: 3.25vw; padding: 0 0 4vw 5vw }
+      h1 { font-size: 3.25vw; padding: 0 0 4vw 5vw }
       .portrait::after {
         background: linear-gradient(0deg, #070b14e6, transparent 44%),
                     radial-gradient(ellipse at bottom left, #070b14bb, transparent 54%);
       }
+    }
+    .links:empty { display: none }
+    .links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(12px, 2vw, 22px);
+      padding: 5vw;
+      font: 700 clamp(16px, 2vw, 24px)/1.1 Manrope, Arial, sans-serif;
+      letter-spacing: -.03em;
+    }
+    .links a {
+      display: flex;
+      align-items: flex-end;
+      min-height: clamp(128px, 26vw, 240px);
+      padding: clamp(16px, 3vw, 36px);
+      border-radius: 22px;
+      background: #f8f7f3;
+      color: #151b2b;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+    .links a.wide { grid-column: span 2 }
+    .links a.tall { grid-row: span 2 }
+    .links a:hover, .links a:focus-visible { background: #efe7db }
+    @media (min-width: 900px) {
+      .links { grid-template-columns: repeat(4, minmax(0, 1fr)) }
     }
   </style>
 </head>
@@ -121,6 +147,7 @@
     <div class="loader" aria-hidden="true"></div>
     <h1><span class="first">Илья</span> <span>Всеволодов</span></h1>
     </header>
+    <nav class="links" aria-label="Ссылки"></nav>
   </main>
 </body>
 </html>
