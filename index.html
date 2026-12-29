@@ -255,6 +255,12 @@
     }
     .winter { width: 100%; height: 54px; z-index: 5 }
     .loading .winter { opacity: 0 }
+    .links .shop-card { grid-column: 1 / -1; gap: 12px; cursor: default; }
+    .shop-top { display:flex; justify-content:space-between; align-items:center; width:100%; color:#bd9d6b; margin-bottom:12px; }
+    .shop-title { font-size:clamp(23px,4vw,40px); max-width: 720px; }
+    .shop-description { font-size:clamp(13px,2vw,17px); font-weight:400; color:#81858f; letter-spacing:0; }
+    .shop-cta { font-size:clamp(13px,2vw,16px); font-weight:600; color:#927345; letter-spacing:0; }
+    .links .shop-card:hover, .links .shop-card:focus-visible { background-color:#f8f7f3; }
   </style>
 </head>
 <body>
@@ -279,7 +285,14 @@
       <p class="role">Партнёр Siberian Wellness</p>
     </div>
     </header>
-    <nav class="links" aria-label="Ссылки"></nav>
+    <nav class="links" aria-label="Ссылки">
+      <a class="wide shop-card" href="#shop" id="shop" aria-disabled="true" onclick="event.preventDefault()">
+        <span class="shop-top"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M9 17h30l3 27H6z M16 19V12a8 8 0 0 1 16 0v7"/></svg><span aria-hidden="true">↗</span></span>
+        <span class="shop-title">Совершай выгодные покупки в Siberian Wellness</span>
+        <span class="shop-description">Качественная продукция. Кешбэк до 25%.</span>
+        <span class="shop-cta">Перейти в интернет-магазин</span>
+      </a>
+    </nav>
   </main>
 <script>
 (() => {
