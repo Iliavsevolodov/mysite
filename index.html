@@ -261,6 +261,26 @@
     .shop-description { font-size:clamp(13px,2vw,17px); font-weight:400; color:#81858f; letter-spacing:0; }
     .shop-cta { font-size:clamp(13px,2vw,16px); font-weight:600; color:#927345; letter-spacing:0; }
     .links .shop-card:hover, .links .shop-card:focus-visible { background-color:#f8f7f3; }
+    .links .shop-card { cursor:pointer; }
+    .links .shop-card:hover,.links .shop-card:focus-visible { background:#eee9df; }
+    .client-panel[hidden],main.client-open>.portrait,main.client-open>.links { display:none!important; }
+    .client-panel { font-family:Manrope,Arial,sans-serif; color:#151b2b; display:grid; gap:var(--gap); }
+    .client-back { display:flex; align-items:center; gap:9px; justify-self:start; background:#f8f7f3; color:#151b2b; border:0; border-radius:18px; padding:12px 18px; font:600 14px Manrope,Arial,sans-serif; cursor:pointer; }
+    .client-intro { padding:clamp(20px,5vw,60px) 0; max-width:820px; }
+    .client-kicker { font-size:12px; letter-spacing:.16em; color:#927345; font-weight:700; }
+    .client-intro h2 { font-size:clamp(36px,7vw,76px); line-height:1.04; letter-spacing:-.055em; margin:18px 0; }
+    .client-intro h2 em { font-weight:400; color:#927345; }
+    .client-panel p { font-size:clamp(14px,1.8vw,18px); line-height:1.65; margin:8px 0 0; color:#626873; }
+    .client-feature { background:#151b2b; color:#fff; border-radius:var(--radius); padding:clamp(24px,5vw,55px); display:grid; gap:6px; }
+    .client-feature strong { font-size:clamp(54px,12vw,110px); line-height:1; letter-spacing:-.06em; color:#c3a476; }
+    .client-feature p { color:#eee; }
+    .client-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); }
+    .client-benefit,.client-end { background:#f8f7f3; border-radius:24px; padding:clamp(20px,4vw,36px); }
+    .client-panel h3 { margin:0; font-size:clamp(20px,3vw,30px); letter-spacing:-.035em; line-height:1.15; }
+    .client-register { display:block; margin:20px 0 8px; padding:15px 24px; border:0; border-radius:14px; background:#151b2b; color:white; font:600 16px Manrope,Arial,sans-serif; opacity:.65; }
+    .client-end small { color:#81858f; }
+    @media(max-width:599px){ .client-grid { grid-template-columns:1fr; } }
+    @media(prefers-reduced-motion:no-preference){ .client-panel:not([hidden]) { animation:client-reveal .35s ease both; } @keyframes client-reveal { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } } }
   </style>
 </head>
 <body>
@@ -286,13 +306,20 @@
     </div>
     </header>
     <nav class="links" aria-label="Ссылки">
-      <a class="wide shop-card" href="#shop" id="shop" aria-disabled="true" onclick="event.preventDefault()">
+      <a class="wide shop-card" href="#client-benefits" id="shop">
         <span class="shop-top"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M9 17h30l3 27H6z M16 19V12a8 8 0 0 1 16 0v7"/></svg><span aria-hidden="true">↗</span></span>
         <span class="shop-title">Совершай выгодные покупки в Siberian Wellness</span>
         <span class="shop-description">Качественная продукция. Кешбэк до 25%.</span>
-        <span class="shop-cta">Перейти в интернет-магазин</span>
+        <span class="shop-cta">Узнать все преимущества</span>
       </a>
     </nav>
+    <section id="client-benefits" class="client-panel" hidden aria-labelledby="client-title">
+      <button type="button" class="client-back" id="client-back" aria-label="Вернуться назад"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14"/></svg> Назад</button>
+      <header class="client-intro"><span class="client-kicker">SIBERIAN WELLNESS</span><h2 id="client-title" tabindex="-1">Выгодно быть <em>моим клиентом</em></h2><p>Покупай то, что нужно тебе и твоей семье, получай кешбэк, подарки и пользуйся всеми преимуществами клиентской программы. А я помогу тебе сделать покупки ещё удобнее.</p></header>
+      <div class="client-feature"><span>Клиентский кешбэк</span><strong>до 25%</strong><p>Больше выгоды от привычных покупок</p></div>
+      <div class="client-grid"><article class="client-benefit"><h3>Клиентский кешбэк до 25%</h3><p>Получай кешбэк за покупки в рамках клиентской программы и используй накопленные средства по её условиям.</p></article><article class="client-benefit"><h3>Клуб постоянства</h3><p>Совершай покупки от 50 баллов ежемесячно три месяца подряд и получай возможность выбрать подарок от компании. Продолжай участие и получай подарки каждые три месяца.</p></article><article class="client-benefit"><h3>Качественная продукция</h3><p>Витамины, минералы, спортивное питание, косметика, уход за собой и товары для дома — широкий ассортимент для ежедневных потребностей.</p></article><article class="client-benefit"><h3>Доступные цены</h3><p>Выбирай продукты под свой бюджет и переноси часть привычных покупок в Siberian Wellness.</p></article><article class="client-benefit"><h3>Акции и специальные предложения</h3><p>Я буду делиться информацией о скидках, выгодных наборах, новинках и актуальных предложениях.</p></article><article class="client-benefit"><h3>Эфиры с экспертами</h3><p>Доступ к информации об образовательных эфирах с врачами, нутрициологами и экспертами по здоровью и продукции.</p></article><article class="client-benefit"><h3>Моё личное сопровождение</h3><p>Помогу разобраться в ассортименте, подобрать продукцию под твои запросы, оформить заказ и пользоваться преимуществами клиентских программ.</p></article></div>
+      <div class="client-end"><h3>Стань моим клиентом</h3><p>Открой для себя Siberian Wellness и получай больше от своих ежедневных покупок.</p><button type="button" disabled class="client-register">Зарегистрироваться</button><small>Ссылка на регистрацию появится здесь.</small></div>
+    </section>
   </main>
 <script>
 (() => {
@@ -605,6 +632,16 @@
   window.addEventListener('resize',()=>{setup();sync()});
   document.addEventListener('visibilitychange',sync);
   if(reduce.addEventListener) reduce.addEventListener('change',sync);
+})();
+</script>
+<script>
+(() => {
+ const main=document.querySelector('main'), card=document.getElementById('shop'), panel=document.getElementById('client-benefits'), back=document.getElementById('client-back');
+ let scroll=0;
+ function sync(){const open=location.hash==='#client-benefits'; const was=main.classList.contains('client-open'); main.classList.toggle('client-open',open); panel.hidden=!open; if(open&&!was){window.scrollTo(0,0);document.getElementById('client-title').focus({preventScroll:true});}else if(!open&&was){window.scrollTo(0,scroll);card.focus({preventScroll:true});}}
+ card.addEventListener('click',e=>{e.preventDefault();scroll=window.scrollY;history.pushState({clientPanel:true},'', '#client-benefits');sync();});
+ back.addEventListener('click',()=>{if(history.state?.clientPanel)history.back();else{history.replaceState(null,'',location.pathname+location.search);sync();}});
+ window.addEventListener('popstate',sync);window.addEventListener('hashchange',sync);sync();
 })();
 </script>
 </body>
