@@ -245,7 +245,7 @@
     @media (min-width: 900px) {
       .links { grid-template-columns: repeat(4, minmax(0, 1fr)) }
     }
-    .winter, .snowfall {
+    .winter {
       position: fixed;
       inset: 0;
       z-index: 4;
@@ -254,8 +254,7 @@
       transition: opacity .65s ease .4s;
     }
     .winter { width: 100%; height: 150px; z-index: 5 }
-    .loading :is(.winter,.snowfall) { opacity: 0 }
-    .snowfall { width:100%; height:100% }
+    .loading .winter { opacity: 0 }
   </style>
 </head>
 <body>
@@ -419,11 +418,10 @@
 })();
 </script>
 <canvas class="winter" aria-hidden="true"></canvas>
-<canvas class="snowfall" aria-hidden="true"></canvas>
 <script>
 (() => {
-  const wire=document.querySelector('.winter'), sky=document.querySelector('.snowfall');
-  const g=wire.getContext('2d'), snow=sky.getContext('2d');
+  const wire=document.querySelector('.winter');
+  const g=wire.getContext('2d');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const tau=Math.PI*2, {sin,cos,sqrt,abs,pow,max,min}=Math;
   const gold=[224,169,76], pine=[16,89,67], navy=[26,43,78];
@@ -456,7 +454,7 @@
       const spec=.66*windowLight+pow(max(0,-rx*.47+ry*.68+rz*.56),50)
         +.83*pow(max(0,rx*.93+ry*.15+rz*.335),26)+.45*pow(max(0,-ry*.74-rz*.67),12);
       const blend=clamp(rim+spec);
-      const shade=rgb=>rgb[0]===255 && rgb[1]===255 ? [202+53*z,220+35*z,239+16*z] : rgb.map((v,k)=>v*light*(1-blend)+[255,250,226][k]*blend);
+      const shade=rgb=>rgb.map((v,k)=>v*light*(1-blend)+[255,250,226][k]*blend);
       const ink=color===gold?[17,27,45]:[255,226,155];
       const emblem=ink.map((v,k)=>v*(.85+.22*light)*(1-blend*.35)+[255,250,226][k]*blend*.35);
       samples.push([4*i,x,y,z,shade(color),emblem]);
@@ -481,7 +479,7 @@
     };
   }
   const balls=[sphere(pine,true),sphere(gold,true),sphere(gold,true),sphere(navy,true)];
-  const bulb=sphere([255,205,98])(), powder=sphere([255,255,255])();
+  const bulb=sphere([255,205,98])();
   // Project rings of a round, slightly twisted cable along each hanging span.
   function tube(ctx,points,r){
     let prev;
@@ -501,13 +499,12 @@
       prev=ring;
     }
   }
-  let w,h,ratio,cord,lamps,pendulums,flakes;
+  let w,ratio,cord,lamps,pendulums;
   function setup(){
-    w=innerWidth;h=innerHeight;ratio=min(devicePixelRatio||1,2);
-    for(const [ctx,height,d] of [[g,150,ratio],[snow,h,min(1.5,ratio)]]){
-      ctx.canvas.width=Math.round(w*d);ctx.canvas.height=Math.round(height*d);
-      ctx.setTransform(d,0,0,d,0,0);
-    }
+    w=innerWidth;ratio=min(devicePixelRatio||1,2);
+    wire.width=Math.round(w*ratio);
+    wire.height=Math.round(150*ratio);
+    g.setTransform(ratio,0,0,ratio,0,0);
     cord=surface(w,150,ratio);lamps=[];
     const small=w<600,loops=small?2:max(4,Math.round(w/340)),span=w/loops;
     const scale=min(1.24,max(.76,w/540)),low=small?24:35;
@@ -540,10 +537,6 @@
     // Reserve the entire swing envelope, including perspective and shadow.
     const bottom=max(...pendulums.map(p=>p.y+(p.l+p.r)*520/(520-p.l*.43)));
     document.documentElement.style.setProperty('--garland-clearance','calc('+Math.ceil(bottom+8)+'px + var(--gap))');
-    flakes=Array.from({length:min(130,Math.round(w/11)+12)},(_,i)=>({
-      x:Math.random(),y:Math.random(),phase:Math.random()*tau,depth:Math.random(),
-      crystal:i%6===0,speed:.043+Math.random()*.033
-    })).sort((a,b)=>a.depth-b.depth);
   }
   function socket(ctx,x,y,r){
     const metal=ctx.createLinearGradient(x-r,y,x+r,y);
@@ -577,82 +570,17 @@
       g.drawImage(balls[p.id](pitch,p.angle),x-r,y-r,2*r,2*r);g.restore();
     }
   }
-  // Each ice branch is a hexagonal prism, projected and depth-sorted.
-  const mesh=[];
-  function branch(x,y,u,v,r){
-    const len=Math.hypot(u-x,v-y);
-    const ring=(X,Y)=>Array.from({length:6},(_,j)=>{
-      const d=cos(tau*j/6)*r/len;
-      return [X-(v-y)*d,Y+(u-x)*d,r*sin(tau*j/6)];
-    });
-    const first=ring(x,y),last=ring(u,v);
-    mesh.push(last);
-    for(let i=0;i<6;i++)mesh.push([first[i],first[(i+1)%6],last[(i+1)%6],last[i]]);
-  }
-  for(let i=0;i<6;i++){
-    const c=cos(tau*i/6),s=sin(tau*i/6);
-    branch(0,0,c*9,s*9,.86);
-    for(const dir of [-1,1])branch(4*c,4*s,6.6*c-dir*2.7*s,6.6*s+dir*2.7*c,.72);
-  }
-  const ice=[];
-  function crystal(k){
-    if(ice[k])return ice[k];
-    const ctx=surface(64,64),angle=tau*k/90,a=cos(angle),b=sin(angle);
-    const tilt=.5*sin(angle*2),c=cos(tilt),s=sin(tilt);
-    const faces=mesh.map(face=>{
-      let depth=0;
-      const pts=face.map(([x,y,z])=>{
-        const X=x*a+z*b,Z=z*a-x*b,Y=y*c-Z*s,D=y*s+Z*c;
-        depth+=D;
-        const f=3/(1-D/60);
-        return [32+X*f,32+Y*f,D*f];
-      });
-      return {pts,z:depth/pts.length};
-    }).sort((a,b)=>a.z-b.z);
-    ctx.lineWidth=.85;
-    for(const {pts} of faces){
-      const [o,p,q]=pts;
-      const [x,y,z]=p.map((n,i)=>n-o[i]),[u,v,w]=q.map((n,i)=>n-o[i]);
-      const A=y*w-z*v,B=z*u-x*w,C=x*v-y*u;
-      const l=abs(-.35*A-.48*B+.81*C)/(Math.hypot(A,B,C)||1);
-      const color=clamp(.05+1.15*l);
-      ctx.fillStyle=ctx.strokeStyle='rgb('+[151+104*color,185+70*color,209+46*color].join(',')+')';
-      ctx.beginPath();for(const [X,Y] of pts)ctx.lineTo(X,Y);
-      ctx.closePath();ctx.fill();ctx.stroke();
-    }
-    return ice[k]=ctx.canvas;
-  }
-  const portrait=document.querySelector(".photo");
-  function fall(t){
-    const rect=portrait.getBoundingClientRect();
-    snow.clearRect(0,0,w,h);
-    for(const f of flakes){
-      const near=.55+f.depth*.75;
-      const y=(f.y+t*near*f.speed)%1;
-      const x=w*f.x+near*31*sin(t*.58+f.phase);
-      const d=(f.crystal?20:3.4)*near;
-      const face=Math.hypot((x-rect.left-rect.width*.5)/(.23*rect.height),(y*h-rect.top-rect.height*.25)/(.28*rect.height));
-      snow.globalAlpha=min(1,y*14,(1-y)*4)*(.46+.36*f.depth)*clamp((face-.78)*3);
-      if(f.crystal){
-        snow.save();snow.translate(x,y*(h+40)-20);snow.rotate(f.phase+t*.58);
-        snow.drawImage(crystal(Math.floor((t*(8+f.depth*6)+f.phase*15)%90)),-d/2,-d/2,d,d);
-        snow.restore();
-      }else snow.drawImage(powder,x,y*h,d,d);
-    }
-    snow.globalAlpha=1;
-  }
   let frame,last=0,clock=0;
   function tick(now){
     if(now-last>=32){
       const dt=last?min(.06,(now-last)/1000):0;
       clock+=dt;last=now;
-      holiday(clock,dt);fall(clock);
+      holiday(clock,dt);
     }
     frame=requestAnimationFrame(tick);
   }
   function sync(){
     cancelAnimationFrame(frame);last=0;
-    snow.clearRect(0,0,w,h);
     holiday(clock,0);
     if(!reduce.matches&&!document.hidden)frame=requestAnimationFrame(tick);
   }
