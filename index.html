@@ -82,9 +82,10 @@
     .loader { position: absolute }
     .star-position {
       position: absolute;
-      right: 4.5%;
-      bottom: 4%;
-      width: 17%;
+      right: 3%;
+      bottom: 3%;
+      width: 21%;
+      filter: drop-shadow(0 3px 4px #25170336);
       aspect-ratio: 1;
       display: grid;
       place-items: center;
@@ -201,11 +202,8 @@
         bottom: auto;
         right: auto;
         transform: translate(-50%, -50%);
-        width: 12%;
+        width: 20%;
         z-index: 1;
-        background: #fff;
-        border-radius: 50%;
-        padding: 1.4%;
       }
       .identity {
         grid-area: 1 / 1;
@@ -338,6 +336,7 @@
     }`);
   shader(gl.FRAGMENT_SHADER,`
     precision mediump float;
+    uniform float phaseLight;
     varying vec3 N,P;
     void main() {
       vec3 n=normalize(N);
@@ -348,7 +347,13 @@
       float band=dot(r,vec3(.86,.42,.18))+.018*P.y;
       float shine=1.-smoothstep(.0,.22,abs(band-.40));
       shine+=.56*(1.-smoothstep(.0,.14,abs(band+.68)));
-      gl_FragColor=vec4(mix(gold,vec3(1.,.95,.80),shine*.77),1.);
+      // Two moving strip lights reflect across the faces and polished bevels.
+      float sweep=dot(P.xy,vec2(.92,.39))-18.*sin(phaseLight*3.)+r.x*3.;
+      float strip=1.-smoothstep(.0,1.35,abs(sweep));
+      float glow=1.-smoothstep(.0,4.8,abs(sweep));
+      float rim=pow(max(0.,dot(r,normalize(vec3(-.72,.59,.36)))),22.);
+      float gleam=clamp(shine*.66+strip*.63+glow*.23+rim*.88,0.,1.);
+      gl_FragColor=vec4(mix(gold,vec3(1.,.979,.89),gleam),1.);
     }`);
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)) return;
@@ -361,18 +366,20 @@
     gl.vertexAttribPointer(attr,3,gl.FLOAT,false,24,12*i);
   });
   const angle=gl.getUniformLocation(program,'angle');
+  const light=gl.getUniformLocation(program,'phaseLight');
   gl.enable(gl.DEPTH_TEST);
-  canvas.width=canvas.height=320;
-  gl.viewport(0,0,320,320);
+  canvas.width=canvas.height=512;
+  gl.viewport(0,0,512,512);
   let frame, last=0, phase=.22, visible=true;
   function paint() {
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(angle,phase);
+    gl.uniform1f(light,phase);
     gl.drawArrays(gl.TRIANGLES,0,data.length/6);
   }
   function tick(now) {
-    if(now-last>=30) {
-      if(last) phase+=Math.min(now-last,100)*Math.PI*2/12000;
+    if(now-last>=15) {
+      if(last) phase=(phase+Math.min(now-last,100)*Math.PI*2/12000)%(2*Math.PI);
       last=now;
       paint();
     }
