@@ -42,7 +42,7 @@
       align-items: end;
       border-radius: var(--radius);
       background: transparent;
-      box-shadow: 0 12px 30px -14px #151b2b40;
+
       padding: var(--gap);
       overflow: hidden;
     }
@@ -58,7 +58,7 @@
     .photo::after {
       content: "";
       z-index: -1;
-      background: linear-gradient(180deg, transparent 40%, rgba(7,11,20,.41) 65%, rgba(7,11,20,.91) 100%);
+      box-shadow: inset 0 -18vw 13vw -7vw #151b2be6;
     }
     .identity {
       position: relative;
@@ -79,36 +79,11 @@
       text-transform: uppercase;
       letter-spacing: -.035em;
     }
-    .links a {
-      position: relative;
-      background-image: radial-gradient(ellipse at 0% 0%, #ffffff38, transparent 62%),
-                        linear-gradient(120deg, #ffffff08 35%, #ffffff20 100%);
-      box-shadow: inset 0 1px 2px #ffffff57, inset 0 -1px 2px #fff2, 0 8px 26px #0e13201a;
-    }
-    .links a::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      padding: 1px;
-      background: linear-gradient(135deg, #ffffffe6, #ffffff24 35%, #ffffff12 60%, #ffffffad);
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-    }
-    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      .links a {
-        -webkit-backdrop-filter: blur(18px) saturate(155%);
-        backdrop-filter: blur(18px) saturate(155%);
-      }
-
-    }
     h1 span { display: block }
     .first {
       font-weight: 400;
       letter-spacing: -.045em;
-      color: #f3d9ad;
+      color: #c3a476;
     }
     @media (prefers-reduced-motion: no-preference) {
       .portrait::before {
@@ -170,7 +145,7 @@
         aspect-ratio: 1;
         height: auto;
         background: #f1eae6;
-        box-shadow: 0 14px 36px -24px #151b2b66;
+
       }
       .photo::after { display: none }
       .identity {
@@ -181,30 +156,13 @@
         justify-content: center;
         padding: 0 min(3.2vw, 40px);
         font-size: min(5.8vw, 70px);
-        color: #151b2b;
+        color: #fff;
         text-shadow: none;
         border-radius: var(--radius);
         overflow: hidden;
-        background:
-          radial-gradient(ellipse at 99% 0%, #e3cda9aa, transparent 51%),
-          radial-gradient(ellipse at 0% 100%, #d2dbe485, transparent 47%),
-          linear-gradient(135deg, #fcfbf8, #f3f0eb);
-        box-shadow: inset 0 0 0 1px #151b2b08, 0 14px 36px -24px #151b2b33;
+        background: #151b2b;
       }
-      .role { font-size: clamp(14px, 1.55vw, 19px); color: #535967 }
-      .identity::before {
-        content: "";
-        position: absolute;
-        width: 84%;
-        aspect-ratio: 1;
-        bottom: 69%;
-        left: 36%;
-        border-radius: 50%;
-        transform: rotate(-24deg) scaleY(.65);
-        background: linear-gradient(165deg, transparent 55%, #ffffff60);
-        box-shadow: inset 0 -2px 3px #fff, inset 0 -12px 32px #fff6, 0 12px 28px #99744513;
-      }
-      .first { color: #96713e }
+      .role { font-size: clamp(14px, 1.55vw, 19px); color: #fafaf8 }
     }
     @media (min-width: 600px) and (max-width: 899px) {
       :root { --gap: 2.4vw; --radius: 4.5vw }
@@ -224,14 +182,14 @@
       min-height: clamp(128px, 26vw, 240px);
       padding: clamp(16px, 3vw, 36px);
       border-radius: 22px;
-      background-color: #f8f7f3bc;
+      background-color: #f8f7f3;
       color: #151b2b;
       text-decoration: none;
       overflow-wrap: anywhere;
     }
     .links a.wide { grid-column: span 2 }
     .links a.tall { grid-row: span 2 }
-    .links a:hover, .links a:focus-visible { background-color: #efe7db }
+    .links a:hover, .links a:focus-visible { background-color: #c3a476 }
     @media (min-width: 900px) {
       .links { grid-template-columns: repeat(4, minmax(0, 1fr)) }
     }
