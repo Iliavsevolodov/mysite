@@ -245,6 +245,36 @@
     @media (min-width: 900px) {
       .links { grid-template-columns: repeat(4, minmax(0, 1fr)) }
     }
+    .winter, .snowfall {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      overflow: hidden;
+      transition: opacity .65s ease .4s;
+    }
+    .winter { position: absolute; height: 145px; z-index: 5 }
+    .loading :is(.winter,.snowfall) { opacity: 0 }
+    .winter svg { display: block; overflow: visible }
+    .snowfall i {
+      position: absolute;
+      top: 0;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 3px #7188a685;
+    }
+    .snowfall .crystal {
+      background: none;
+      box-shadow: none;
+      color: white;
+      filter: drop-shadow(0 1px 1px #788ba388);
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      .bulb { animation: twinkle 2.8s ease-in-out infinite alternate }
+      .bauble { animation: sway 4.8s ease-in-out infinite alternate }
+      @keyframes twinkle { from {opacity:.48} to {opacity:1} }
+      @keyframes sway { from {transform: rotate(-4deg)} to {transform: rotate(4deg)} }
+    }
   </style>
 </head>
 <body>
@@ -405,6 +435,62 @@
   document.addEventListener('visibilitychange',sync);
   if(window.IntersectionObserver) new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(box);
   sync();
+})();
+</script>
+<div class="winter" aria-hidden="true"></div>
+<div class="snowfall" aria-hidden="true"></div>
+<script>
+(() => {
+  const garland=document.querySelector('.winter');
+  const snow=document.querySelector('.snowfall');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  function draw(){
+    const w=garland.clientWidth, small=w<600;
+    const scale=Math.min(1.25,Math.max(.7,w/550));
+    const loops=small?2:Math.max(4,Math.round(w/340));
+    const span=w/loops, low=small?24:35;
+    const y=t=>-4+4*(low+4)*t*(1-t);
+    let art='';
+    for(let i=0;i<loops;i++){
+      const left=i*span;
+      art+='<path d="M'+left+' -4 q'+span/2+' '+2*(low+4)+' '+span+' 0" fill="none" stroke="#766341" stroke-width="1.25"/>';
+      const n=Math.max(6,Math.round(span/(small?23:34)));
+      for(let j=1;j<n;j++){
+        const t=j/n,x=left+span*t;
+        art+='<g transform="translate('+x+' '+y(t)+') rotate('+12*Math.sin(x)+')"><rect x="-2" width="4" height="5" rx="1" fill="#ac8a51"/><g class="bulb" style="animation-delay:-'+(x%5)+'s"><circle cy="8" r="7" fill="#ffcd69" opacity=".52" filter="url(#glow)"/><ellipse cy="8" rx="2.7" ry="4.3" fill="#fff3c8" stroke="#eac17a" stroke-width=".8"/></g></g>';
+      }
+    }
+    const ornaments=small?[[.092,43,14,'#173a2b'],[.205,18,10,'#bd9d6b'],[.907,34,13,'#151b2b']]:
+      [[.084,39,16,'#173a2b'],[.159,16,11,'#bd9d6b'],[.394,34,14,'#bd9d6b'],[.916,29,15,'#151b2b']];
+    for(const [f,l,r,color] of ornaments){
+      const x=w*f;
+      art+='<g transform="translate('+x+' '+y(f*loops%1)+') scale('+scale+')"><g class="bauble" style="animation-delay:-'+(x%8)+'s"><path d="M0 0V'+l+'" stroke="#b89961"/><g transform="translate(0 '+(l+r+4)+') scale('+r/16+')"><rect x="-4" y="-20" width="8" height="6" rx="1.4" fill="#c3a476"/><circle r="16" fill="'+color+'"/><path d="M-15 -4 Q0 5 15 -4 M-15 2 Q0 11 15 2" stroke="#f6db9d" fill="none" stroke-width="1.1"/><path d="M-10 -7Q-8 -11 -4 -12" fill="none" stroke="#fff" opacity=".75" stroke-linecap="round" stroke-width="2"/></g></g></g>';
+    }
+    garland.innerHTML='<svg width="100%" height="145"><defs><filter id="glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="3"/></filter></defs>'+art+'</svg>';
+    snow.replaceChildren();
+    if(reduce.matches || !Element.prototype.animate) return;
+    const count=Math.min(130,Math.round(w/11)+12);
+    for(let i=0;i<count;i++){
+      const flake=document.createElement('i'), crystal=i%10===0;
+      const d=crystal?10+Math.random()*6:1.6+Math.random()*3;
+      const duration=8500+Math.random()*11500;
+      const drift=15+Math.random()*37;
+      flake.style.cssText='left:'+Math.random()*100+'%;width:'+d+'px;height:'+d+'px';
+      if(crystal){
+        flake.className='crystal';
+        flake.innerHTML='<svg viewBox="-10 -10 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">'+Array.from({length:6},(_,k)=>'<path transform="rotate('+60*k+')" d="M0 0V-9M-2.5 -6.5L0 -4L2.5 -6.5"/>').join('')+'</svg>';
+      }
+      snow.append(flake);
+      flake.animate([0,.16,.36,.56,.76,1].map((t,j)=>({
+        offset:t,opacity:[0,.8,.55,.72,.44,0][j],
+        transform:'translate3d('+Math.sin(t*7+i)*drift+'px,calc('+t*105+'vh - 16px),0) rotate('+t*250+'deg)'
+      })),{duration,delay:-duration*Math.random(),iterations:Infinity});
+    }
+  }
+  draw();
+  let width=innerWidth;
+  window.addEventListener('resize',()=>{if(width!==innerWidth){width=innerWidth;draw()}});
+  if(reduce.addEventListener) reduce.addEventListener('change',draw);
 })();
 </script>
 </body>
