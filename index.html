@@ -253,7 +253,7 @@
       overflow: hidden;
       transition: opacity .65s ease .4s;
     }
-    .winter { width: 100%; height: 150px; z-index: 5 }
+    .winter { width: 100%; height: 54px; z-index: 5 }
     .loading .winter { opacity: 0 }
   </style>
 </head>
@@ -503,17 +503,17 @@
   function setup(){
     w=innerWidth;ratio=min(devicePixelRatio||1,2);
     wire.width=Math.round(w*ratio);
-    wire.height=Math.round(150*ratio);
+    wire.height=Math.round(54*ratio);
     g.setTransform(ratio,0,0,ratio,0,0);
-    cord=surface(w,150,ratio);lamps=[];
-    const small=w<600,loops=small?2:max(4,Math.round(w/340)),span=w/loops;
-    const scale=min(1.24,max(.76,w/540)),low=small?24:35;
-    const y=t=>-4+4*(low+4)*t*(1-t);
+    cord=surface(w,54,ratio);lamps=[];
+    const small=w<600,loops=max(3,Math.round(w/(small?100:145))),span=w/loops;
+    const scale=min(.78,max(.63,w/1100)),low=small?9:11;
+    const y=t=>1+4*(low-1)*t*(1-t);
     for(let i=0;i<loops;i++){
       const left=i*span;
       tube(cord,Array.from({length:81},(_,k)=>{
         const t=k/80;
-        return [left+t*span,y(t),28*sin(Math.PI*t),4*(low+4)*(1-2*t)/span];
+        return [left+t*span,y(t),28*sin(Math.PI*t),4*(low-1)*(1-2*t)/span];
       }),1.42*scale);
       for(const [start,end] of [[.11,.36],[.39,.72],[.77,.91]]){
         for(let x=span*start;x<span*end;x+=1.35){
@@ -527,16 +527,20 @@
           cord.fillStyle='#fff';cord.beginPath();cord.arc(left+x,y(t)-r-1,r,0,tau);cord.fill();
         }
       }
-      const n=max(6,Math.round(span/(small?24:35)));
-      for(let j=1;j<n;j++)lamps.push([left+span*j/n,y(j/n),scale*(1+.12*sin(j))]);
+      const n=max(6,Math.round(span/(small?13:17)));
+      for(let j=0;j<n;j++){
+        const t=(j+.5)/n;
+        if(abs(t-.5)*span>11) lamps.push([left+span*t,y(t),scale*(1+.1*sin(j))]);
+      }
     }
-    const layout=small?[[.092,43,19,0],[.205,18,15,1],[.907,34,18,3]]:
-      [[.084,39,20,0],[.159,16,15,1],[.394,34,18,2],[.916,29,19,3]];
+    const layout=Array.from({length:loops},(_,i)=>[
+      (i+.5)/loops, i%2?5:9, i%2?11:13, [0,1,3,2][i%4]
+    ]);
     pendulums=layout.map(([f,l,r,id])=>({x:w*f,y:y(f*loops%1),l:(l+r+4)*scale,r:r*scale,id,f,
       omega:5.8*sqrt(50/(l+r)),angle:0,speed:0}));
     // Reserve the entire swing envelope, including perspective and shadow.
     const bottom=max(...pendulums.map(p=>p.y+(p.l+p.r)*520/(520-p.l*.43)));
-    document.documentElement.style.setProperty('--garland-clearance','calc('+Math.ceil(bottom+8)+'px + var(--gap))');
+    document.documentElement.style.setProperty('--garland-clearance',Math.ceil(bottom+10)+'px');
   }
   function socket(ctx,x,y,r){
     const metal=ctx.createLinearGradient(x-r,y,x+r,y);
@@ -544,11 +548,11 @@
     ctx.fillStyle=metal;ctx.fillRect(x-r,y,2*r,1.6*r);
   }
   function holiday(t,dt){
-    g.clearRect(0,0,w,150);g.drawImage(cord.canvas,0,0,w,150);
+    g.clearRect(0,0,w,54);g.drawImage(cord.canvas,0,0,w,54);
     for(const [x,y,s] of lamps){
       g.save();g.translate(x,y);g.rotate(.15*sin(x+t));g.scale(s,s);
       socket(g,0,0,2.8);
-      g.shadowColor='#ffbc42';g.shadowBlur=ratio*(8+5*sin(x+2*t));
+      g.shadowColor='#ffbc42';g.shadowBlur=ratio*(5+3*sin(x+2*t));
       g.drawImage(bulb,-4,3,8,11);
       g.globalAlpha=.6+.35*sin(t*2.35+x);
       g.fillStyle='#fff9dc';g.beginPath();g.ellipse(0,8,2.9,4.4,0,0,tau);g.fill();g.restore();
