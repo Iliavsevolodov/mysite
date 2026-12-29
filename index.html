@@ -90,6 +90,7 @@
       place-items: center;
       pointer-events: none;
     }
+    .star-position canvas { display: block; width: 100%; height: auto }
     .snow-star {
       display: block;
       width: 100%;
@@ -101,7 +102,7 @@
     @media (prefers-reduced-motion: no-preference) {
       .snow-star { animation: star-turn 16s linear infinite; animation-play-state: running }
       .loading .snow-star { animation-play-state: paused }
-      @keyframes star-turn { to { transform: rotate(1turn) } }
+      @keyframes star-turn { to { transform: perspective(300px) rotateY(1turn) } }
     }
     h1 {
       margin: 0;
@@ -272,5 +273,131 @@
     </header>
     <nav class="links" aria-label="Ссылки"></nav>
   </main>
+<script>
+(() => {
+  const box = document.querySelector('.star-position');
+  const svg = box.querySelector('svg');
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden','true');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!window.IntersectionObserver || !motion.addEventListener) return;
+  const gl = canvas.getContext('webgl', { alpha:true, antialias:true, depth:true });
+  if (!gl) return;
+  // Original SVG contours in model coordinates, Y up. The last point anchors each fan.
+  const outlines = [[[1.093,0.64],[14.2,0.64],[12.38,3.83],[2.914,3.83]],[[6.189,-0.637],[8.008,-3.825],[12.377,-3.825],[14.198,-0.637]],[[-1.092,-0.637],[-14.198,-0.637],[-12.378,-3.825],[-2.912,-3.825]],[[-8.008,3.829],[-12.378,3.829],[-14.198,0.64],[-6.19,0.64]],[[7.283,5.103],[9.467,8.929],[7.647,12.118],[3.641,5.103]],[[0,-1.277],[-6.554,-12.756],[-2.912,-12.756],[1.821,-4.465]],[[-7.279,-5.101],[-9.464,-8.928],[-7.643,-12.117],[-3.639,-5.101]],[[-1.09,0.638],[-7.643,12.118],[-9.464,8.929],[-4.731,0.638]],[[0.728,-8.927],[2.912,-12.754],[6.553,-12.754],[2.548,-5.738]],[[1.093,-0.637],[7.647,-12.117],[9.467,-8.927],[4.734,-0.637]],[[6.553,12.756],[2.913,12.756],[0,7.654],[-2.912,12.756],[-6.554,12.756],[0,1.276]]];
+  const data = [];
+  function triangle(a,b,c,flip=1) {
+    const [x,y,z] = b.map((v,i)=>v-a[i]);
+    const [u,v,w] = c.map((t,i)=>t-a[i]);
+    const normal = [y*w-z*v,z*u-x*w,x*v-y*u].map(n=>n*flip);
+    for(const point of [a,b,c]) data.push(...point,...normal);
+  }
+  for(const p of outlines) {
+    const n=p.length;
+    const normals=p.map(([x,y],i)=>{
+      const [u,v]=p[(i+1)%n], length=Math.hypot(u-x,v-y);
+      return [(v-y)/length,(x-u)/length];
+    });
+    const inset=p.map(([x,y],i)=>{
+      const [a,b]=normals[(i+n-1)%n], [c,d]=normals[i];
+      const k=.19/(1+a*c+b*d);
+      return [x-k*(a+c),y-k*(b+d)];
+    });
+    const rings=[[-1.42,inset],[-1.23,p],[1.23,p],[1.42,inset]]
+      .map(([z,points])=>points.map(([x,y])=>[x,y,z]));
+    for(let i=0;i<n;i++) {
+      const j=(i+1)%n;
+      for(let k=0;k<3;k++) {
+        const a=rings[k], b=rings[k+1];
+        triangle(a[i],a[j],b[j]); triangle(a[i],b[j],b[i]);
+      }
+      if(i<n-2) for(const k of [0,3]) {
+        const a=rings[k];
+        triangle(a[n-1],a[i],a[j],k===0?-1:1);
+      }
+    }
+  }
+  const program=gl.createProgram();
+  function shader(type,source) {
+    const s=gl.createShader(type);
+    gl.shaderSource(s,source);
+    gl.compileShader(s);
+    gl.attachShader(program,s);
+  }
+  shader(gl.VERTEX_SHADER,`
+    attribute vec3 position, normal;
+    uniform float angle;
+    varying vec3 N,P;
+    void main() {
+      float c=cos(angle), s=sin(angle);
+      float t=.18+.07*sin(2.*angle), a=cos(t), b=sin(t);
+      mat3 rot=mat3(c,b*s,-a*s, 0.,a,b, s,-b*c,a*c);
+      N=rot*normalize(normal);
+      P=rot*position;
+      gl_Position=vec4(P.xy/15.5,-P.z/20.,1.-P.z/105.);
+    }`);
+  shader(gl.FRAGMENT_SHADER,`
+    precision mediump float;
+    varying vec3 N,P;
+    void main() {
+      vec3 n=normalize(N);
+      vec3 r=reflect(normalize(P-vec3(0.,0.,105.)),n);
+      float diffuse=max(0.,dot(n,normalize(vec3(-.5,.7,.85))));
+      float light=.25+.49*diffuse+.15*n.y+.09*sin(r.x*6.+P.y*.15);
+      vec3 gold=mix(vec3(.39,.21,.076),vec3(1.,.87,.63),clamp(light,0.,1.));
+      float band=dot(r,vec3(.86,.42,.18))+.018*P.y;
+      float shine=1.-smoothstep(.0,.22,abs(band-.40));
+      shine+=.56*(1.-smoothstep(.0,.14,abs(band+.68)));
+      gl_FragColor=vec4(mix(gold,vec3(1.,.95,.80),shine*.77),1.);
+    }`);
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)) return;
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+  ['position','normal'].forEach((name,i)=>{
+    const attr=gl.getAttribLocation(program,name);
+    gl.enableVertexAttribArray(attr);
+    gl.vertexAttribPointer(attr,3,gl.FLOAT,false,24,12*i);
+  });
+  const angle=gl.getUniformLocation(program,'angle');
+  gl.enable(gl.DEPTH_TEST);
+  canvas.width=canvas.height=320;
+  gl.viewport(0,0,320,320);
+  let frame, last=0, phase=.22, visible=true;
+  function paint() {
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(angle,phase);
+    gl.drawArrays(gl.TRIANGLES,0,data.length/6);
+  }
+  function tick(now) {
+    if(now-last>=30) {
+      if(last) phase+=Math.min(now-last,100)*Math.PI*2/12000;
+      last=now;
+      paint();
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    if (!canvas.isConnected) return;
+    last=0;
+    if(motion.matches) phase=.22;
+    paint();
+    if(visible && !motion.matches && !document.hidden) frame=requestAnimationFrame(tick);
+  }
+  canvas.addEventListener('webglcontextlost',()=>{
+    cancelAnimationFrame(frame);
+    canvas.remove();
+    svg.style.display='';
+  });
+  box.append(canvas);
+  svg.style.display='none';
+  motion.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(box);
+  sync();
+})();
+</script>
 </body>
 </html>
