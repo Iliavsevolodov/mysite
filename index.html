@@ -436,7 +436,14 @@
   }
   // Orthographic ray/sphere intersections. Rotate the paint in object space,
   // leaving the reflected windows and warm point lights in world space.
-  function sphere(color,pattern=false){
+  // Reuse the official vector paths as a texture on the spherical surface.
+  const mark=surface(192,192);
+  mark.translate(96,96);
+  mark.scale(6.65,6.65);
+  mark.translate(-145.8,-13.013);
+  document.querySelectorAll('.snow-star path').forEach(path=>mark.fill(new Path2D(path.getAttribute('d'))));
+  const mask=mark.getImageData(0,0,192,192).data;
+  function sphere(color,branded=false){
     const size=96,ctx=surface(size,size),img=ctx.createImageData(size,size);
     const samples=[];
     for(let i=0;i<size*size;i++){
@@ -450,24 +457,30 @@
         +.83*pow(max(0,rx*.93+ry*.15+rz*.335),26)+.45*pow(max(0,-ry*.74-rz*.67),12);
       const blend=clamp(rim+spec);
       const shade=rgb=>rgb[0]===255 && rgb[1]===255 ? [202+53*z,220+35*z,239+16*z] : rgb.map((v,k)=>v*light*(1-blend)+[255,250,226][k]*blend);
-      samples.push([4*i,x,y,z,shade(color),shade(gold)]);
+      const ink=color===gold?[17,27,45]:[255,226,155];
+      const emblem=ink.map((v,k)=>v*(.85+.22*light)*(1-blend*.35)+[255,250,226][k]*blend*.35);
+      samples.push([4*i,x,y,z,shade(color),emblem]);
     }
     let previous;
     return (pitch=0,roll=0)=>{
       const key=Math.round(roll*120)+':'+Math.round(pitch*120);
       if(previous===key)return ctx.canvas;
       previous=key;
-      const a=cos(pitch),b=sin(pitch),c=cos(roll),s=sin(roll);
+      const a=cos(pitch-.14),b=sin(pitch-.14),c=cos(roll),s=sin(roll);
       for(const [i,x,y,z,base,trim] of samples){
-        const lat=abs((y*c+x*s)*a+z*b);
-        const rgb=pattern && (abs(lat-.23)<.042 || abs(lat-.35)<.017)?trim:base;
+        const Y=y*c+x*s, Z=z*a-Y*b;
+        const factor=153/(.76+.24*Z);
+        const u=Math.floor(96+(x*c-y*s)*factor);
+        const v=Math.floor(96-(Y*a+z*b)*factor);
+        const rgb=branded && Z>0 && u>=0 && u<192 && v>=0 && v<192 &&
+          mask[(v*192+u)*4+3]>100 ? trim : base;
         img.data[i]=rgb[0]; img.data[i+1]=rgb[1]; img.data[i+2]=rgb[2]; img.data[i+3]=255;
       }
       ctx.putImageData(img,0,0);
       return ctx.canvas;
     };
   }
-  const balls=[sphere(pine,true),sphere(gold),sphere(gold,true),sphere(navy,true)];
+  const balls=[sphere(pine,true),sphere(gold,true),sphere(gold,true),sphere(navy,true)];
   const bulb=sphere([255,205,98])(), powder=sphere([255,255,255])();
   // Project rings of a round, slightly twisted cable along each hanging span.
   function tube(ctx,points,r){
@@ -520,8 +533,8 @@
       const n=max(6,Math.round(span/(small?24:35)));
       for(let j=1;j<n;j++)lamps.push([left+span*j/n,y(j/n),scale*(1+.12*sin(j))]);
     }
-    const layout=small?[[.092,43,16,0],[.205,18,11,1],[.907,34,15,3]]:
-      [[.084,39,18,0],[.159,16,12,1],[.394,34,15,2],[.916,29,17,3]];
+    const layout=small?[[.092,43,19,0],[.205,18,15,1],[.907,34,18,3]]:
+      [[.084,39,20,0],[.159,16,15,1],[.394,34,18,2],[.916,29,19,3]];
     pendulums=layout.map(([f,l,r,id])=>({x:w*f,y:y(f*loops%1),l:(l+r+4)*scale,r:r*scale,id,f,
       omega:5.8*sqrt(50/(l+r)),angle:0,speed:0}));
     flakes=Array.from({length:min(130,Math.round(w/11)+12)},(_,i)=>({
